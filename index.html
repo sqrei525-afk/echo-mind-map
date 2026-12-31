@@ -1,0 +1,1484 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>心脏彩超思维脑图助手</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e9eef2; --panel:#ffffff; --panel2:#f2f6f8; --ink:#14232e; --muted:#5b6f7d;
+    --line:#d3dee6; --teal:#0b7d8c; --teal-soft:#e0f2f4; --amber:#c47b12; --amber-soft:#fdf0dc;
+    --red:#c0453e; --red-soft:#fbe9e7; --green:#1e7d4f; --green-soft:#e2f2e8;
+    --screen:#0a1620; --screen2:#0f2233; --screen-ink:#d7ecf5; --screen-muted:#7fa3b5;
+    --cyan:#39c6dd; --orange:#ff9d45; --shadow:0 10px 30px rgba(16,42,58,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b141c; --panel:#12202c; --panel2:#162836; --ink:#e3eef4; --muted:#93a9b8;
+      --line:#243b4c; --teal:#35b6c9; --teal-soft:#10333e; --amber:#e8a94e; --amber-soft:#33270f;
+      --red:#e8837c; --red-soft:#38201e; --green:#5cc48c; --green-soft:#12301f;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font-family:inherit;cursor:pointer;min-height:2.25rem}
+  .wrap{max-width:1440px;margin:0 auto;padding:18px 18px 40px}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+  .lede{max-width:720px}
+  .lede h1{font-size:clamp(22px,3.4vw,32px);font-weight:900;margin:0 0 6px;letter-spacing:.01em;line-height:1.25}
+  .lede h1 .accent{color:var(--teal)}
+  .lede p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.65}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{
+    border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    border-radius:10px;padding:9px 16px;font-size:14px;font-weight:700;
+    display:inline-flex;align-items:center;gap:7px;transition:border-color .15s,background .15s;
+  }
+  .btn:hover{border-color:var(--teal)}
+  .btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn svg{width:16px;height:16px;flex:none}
+
+  /* ---------- layout ---------- */
+  .grid{display:grid;grid-template-columns:308px minmax(0,1fr) 372px;gap:14px;align-items:start}
+  @media (max-width:1180px){.grid{grid-template-columns:280px minmax(0,1fr)}.col-rank{grid-column:1/-1}}
+  @media (max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.wrap{padding:14px 12px 36px}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+  .card-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:14px 16px 10px}
+  .card-h h2{font-size:16px;font-weight:900;margin:0}
+  .card-h .sub{font-size:12px;color:var(--muted)}
+  .step{
+    display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:50%;
+    background:var(--teal);color:#fff;font-size:12px;font-weight:900;margin-right:7px;vertical-align:-4px;
+    font-family:"IBM Plex Mono",monospace;
+  }
+
+  /* ---------- findings ---------- */
+  .search{padding:0 16px 6px}
+  .search input{
+    width:100%;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    border-radius:10px;padding:9px 12px;font-size:14px;font-family:inherit;min-height:2.5rem;
+  }
+  .search input:focus{outline:2px solid var(--teal);outline-offset:1px}
+  .fgroup{padding:8px 16px 4px}
+  .fgroup h3{font-size:12px;font-weight:700;color:var(--muted);margin:6px 0 8px;letter-spacing:.14em}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;padding-bottom:8px}
+  .chip{
+    border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);
+    border-radius:999px;padding:8px 13px;font-size:13.5px;font-weight:500;line-height:1.3;
+    transition:all .15s;text-align:left;
+  }
+  .chip:hover{border-color:var(--teal)}
+  .chip[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+  .chip .tick{display:none;margin-right:4px;font-weight:900}
+  .chip[aria-pressed="true"] .tick{display:inline}
+  .findings-foot{padding:10px 16px 16px;border-top:1px dashed var(--line);margin-top:6px}
+  .findings-foot p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.65}
+
+  /* measurement rows: 15 routine items, each with graded states */
+  .measure{padding:9px 16px 10px;border-bottom:1px solid var(--line)}
+  .measure:last-of-type{border-bottom:none}
+  .measure .m-name{font-size:13.5px;font-weight:900;display:flex;align-items:center;gap:7px;margin-bottom:7px}
+  .measure .m-idx{font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;color:var(--muted);
+    border:1px solid var(--line);border-radius:5px;padding:1px 5px;background:var(--panel2)}
+  .measure.active .m-name{color:var(--teal)}
+  .states{display:flex;flex-wrap:wrap;gap:6px}
+  .state-btn{
+    border:1.5px solid var(--line);background:var(--panel2);color:var(--muted);
+    border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:500;line-height:1.3;min-height:2.25rem;
+    transition:all .15s;
+  }
+  .state-btn:hover{border-color:var(--teal);color:var(--ink)}
+  .state-btn[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+  .state-btn.severe[aria-pressed="true"]{background:var(--red);border-color:var(--red)}
+  .sel-count{font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--teal)}
+
+  /* ---------- mind map screen ---------- */
+  .screen-card{background:linear-gradient(160deg,var(--screen2),var(--screen) 55%);border:1px solid #1d3a4d;border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+  .screen-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:13px 16px 4px;color:var(--screen-ink)}
+  .screen-h h2{font-size:16px;font-weight:900;margin:0}
+  .screen-h .step{background:var(--cyan);color:#06222b}
+  .legend{display:flex;gap:14px;font-size:11.5px;color:var(--screen-muted);flex-wrap:wrap}
+  .legend i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+  #map{width:100%;height:auto;display:block}
+  .map-empty{color:var(--screen-muted);font-size:13px;text-align:center;padding:0 20px 16px;line-height:1.7}
+  .map-empty b{color:var(--cyan)}
+
+  /* next steps */
+  .next{margin-top:14px}
+  .next-list{list-style:none;margin:0;padding:2px 16px 16px;display:grid;gap:9px}
+  .next-list li{
+    display:flex;gap:11px;align-items:flex-start;background:var(--amber-soft);
+    border:1px solid color-mix(in srgb,var(--amber) 35%,transparent);border-radius:12px;padding:11px 13px;
+  }
+  .next-list .n{
+    flex:none;width:24px;height:24px;border-radius:50%;background:var(--amber);color:#fff;
+    font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px;
+    font-family:"IBM Plex Mono",monospace;
+  }
+  .next-list .t{font-size:14px;font-weight:700;line-height:1.45}
+  .next-list .why{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:2px}
+  .next-empty{padding:2px 16px 18px;color:var(--muted);font-size:13.5px;line-height:1.7;margin:0}
+
+  /* ---------- ranking ---------- */
+  .rank-list{padding:2px 14px 14px;display:grid;gap:10px}
+  .dx{border:1px solid var(--line);border-radius:14px;background:var(--panel2);overflow:hidden}
+  .dx.top{border-color:color-mix(in srgb,var(--teal) 55%,transparent);background:var(--panel)}
+  .dx-head{width:100%;background:none;border:none;color:inherit;text-align:left;padding:12px 14px 11px;display:block}
+  .dx-row{display:flex;align-items:baseline;gap:9px}
+  .dx-rank{font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;color:var(--muted);flex:none}
+  .dx-name{font-size:15.5px;font-weight:900;flex:1;line-height:1.35}
+  .dx-pct{font-family:"IBM Plex Mono",monospace;font-size:21px;font-weight:600;color:var(--teal);flex:none}
+  .dx-pct small{font-size:12px;color:var(--muted)}
+  .dx.top .dx-pct{color:var(--amber)}
+  .bar{height:7px;border-radius:99px;background:var(--line);margin:9px 0 8px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--cyan));transition:width .45s ease}
+  .dx.top .bar i{background:linear-gradient(90deg,var(--amber),var(--orange))}
+  .dx-why{display:flex;flex-wrap:wrap;gap:5px}
+  .why-chip{font-size:11.5px;background:var(--teal-soft);color:var(--teal);border-radius:6px;padding:2.5px 8px;font-weight:700;line-height:1.5}
+  .why-chip.neg{background:var(--red-soft);color:var(--red)}
+  .dx-toggle{font-size:12px;color:var(--muted);margin-top:8px;font-weight:700}
+  .dx-body{border-top:1px dashed var(--line);padding:11px 14px 14px;display:none}
+  .dx.open .dx-body{display:block}
+  .dx-body h4{margin:2px 0 8px;font-size:12.5px;letter-spacing:.08em;color:var(--muted)}
+  .dx-body .against{font-size:13px;line-height:1.65;color:var(--muted);margin:10px 0 0}
+  .dx-body .against b{color:var(--red)}
+  .checks{display:grid;gap:7px}
+  .check{
+    display:flex;gap:9px;align-items:flex-start;width:100%;text-align:left;
+    border:1.5px solid var(--line);background:var(--panel);color:var(--ink);
+    border-radius:11px;padding:9px 11px;font-size:13.5px;line-height:1.5;transition:all .15s;
+  }
+  .check:hover{border-color:var(--teal)}
+  .check .tag{
+    flex:none;font-size:10.5px;font-weight:900;letter-spacing:.06em;border-radius:5px;
+    padding:2px 6px;margin-top:1px;background:var(--panel2);color:var(--muted);border:1px solid var(--line);
+  }
+  .check .state{flex:none;margin-left:auto;font-size:11.5px;font-weight:900;color:var(--muted);white-space:nowrap;padding-top:2px}
+  .check[data-state="yes"]{border-color:var(--green);background:var(--green-soft)}
+  .check[data-state="yes"] .state{color:var(--green)}
+  .check[data-state="no"]{border-color:var(--red);background:var(--red-soft);opacity:.85}
+  .check[data-state="no"] .state{color:var(--red)}
+  .check[data-state="no"] .ct{text-decoration:line-through;text-decoration-thickness:1px}
+  .rank-empty{padding:6px 16px 20px;color:var(--muted);font-size:13.5px;line-height:1.75;margin:0}
+  .disclaimer{padding:0 16px 15px;font-size:11.5px;color:var(--muted);line-height:1.65;margin:0}
+
+  /* ---------- summary + future ---------- */
+  .summary{display:none;margin-top:14px}
+  .summary.show{display:block}
+  .summary textarea{
+    width:calc(100% - 32px);margin:2px 16px 12px;min-height:150px;resize:vertical;
+    border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--ink);
+    padding:13px 14px;font-size:13.5px;line-height:1.75;font-family:inherit;
+  }
+  .summary .row{display:flex;gap:8px;padding:0 16px 16px;align-items:center;flex-wrap:wrap}
+  .copy-ok{font-size:13px;color:var(--green);font-weight:700;display:none}
+
+  .future{margin-top:14px;padding-bottom:6px}
+  .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:4px 16px 8px}
+  @media (max-width:860px){.flow{grid-template-columns:1fr 1fr}}
+  @media (max-width:520px){.flow{grid-template-columns:1fr}}
+  .flow-step{padding:12px 14px;position:relative}
+  .flow-step:not(:last-child)::after{
+    content:"→";position:absolute;right:-9px;top:16px;color:var(--teal);font-weight:900;z-index:1;
+  }
+  @media (max-width:860px){.flow-step::after{display:none}}
+  .flow-step h3{margin:0 0 5px;font-size:14px;font-weight:900}
+  .flow-step h3 span{color:var(--teal);font-family:"IBM Plex Mono",monospace;font-size:12px;margin-right:6px}
+  .flow-step p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.65}
+  .thresh{display:flex;flex-wrap:wrap;gap:7px;padding:6px 16px 16px}
+  .thresh span{
+    font-size:12px;border:1px dashed var(--line);border-radius:8px;padding:5px 10px;color:var(--muted);
+    font-family:"IBM Plex Mono","Noto Sans SC",monospace;
+  }
+  .thresh b{color:var(--ink)}
+  /* ---------- v2: 正常标记 / 等待队列 / 红旗 / 弹出层 ---------- */
+  .state-btn.normal[aria-pressed="true"]{background:var(--green);border-color:var(--green)}
+  .measure.flash{animation:flash 1.6s ease}
+  @keyframes flash{0%,60%{background:var(--amber-soft)}100%{background:transparent}}
+  .redflag{
+    display:none;margin-bottom:14px;border:1.5px solid var(--red);background:var(--red-soft);
+    border-radius:14px;padding:12px 16px;font-size:14px;line-height:1.65;
+  }
+  .redflag.show{display:block}
+  .redflag b{color:var(--red)}
+  .wait{margin-top:14px}
+  .progress{height:9px;border-radius:99px;background:var(--line);margin:4px 16px 10px;overflow:hidden}
+  .progress i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--cyan));transition:width .45s ease}
+  .wait-meta{padding:0 16px 8px;font-size:12.5px;color:var(--muted);line-height:1.65;margin:0}
+  .wait-meta b{color:var(--ink)}
+  .wait h3{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.14em;margin:10px 16px 8px}
+  .wait-chips{display:flex;flex-wrap:wrap;gap:7px;padding:0 16px 6px}
+  .wait-chip{
+    border:1.5px dashed color-mix(in srgb,var(--amber) 60%,transparent);background:var(--amber-soft);
+    color:var(--ink);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;line-height:1.3;
+  }
+  .wait-chip:hover{border-style:solid}
+  .wait-chip .val{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--amber);margin-left:5px}
+  .wait-done{padding:0 16px 6px;font-size:13px;color:var(--green);font-weight:700;margin:0}
+  .branch-pending{padding:0 16px 16px;display:grid;gap:6px}
+  .branch-pending div{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted);
+    border-bottom:1px dashed var(--line);padding-bottom:6px}
+  .branch-pending div:last-child{border-bottom:none}
+  .branch-pending b{color:var(--ink)}
+  .branch-pending .cnt{font-family:"IBM Plex Mono",monospace;color:var(--amber);font-weight:600;white-space:nowrap}
+  .sheet-backdrop{
+    display:none;position:fixed;inset:0;background:rgba(6,18,26,.55);z-index:60;
+    align-items:flex-end;justify-content:center;
+  }
+  .sheet-backdrop.show{display:flex}
+  @media (min-width:761px){.sheet-backdrop{align-items:center;padding:24px}}
+  .sheet{
+    background:var(--panel);color:var(--ink);width:min(680px,100%);max-height:88vh;overflow:auto;
+    border-radius:20px 20px 0 0;padding:18px 18px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    box-shadow:0 24px 60px rgba(0,0,0,.35);
+  }
+  @media (min-width:761px){.sheet{border-radius:20px}}
+  .sheet-h{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  .sheet-h h2{font-size:19px;font-weight:900;margin:0;line-height:1.4}
+  .sheet-h h2 .accent{color:var(--teal)}
+  .sheet-h p{margin:5px 0 0;color:var(--muted);font-size:13px;line-height:1.65}
+  .sheet-close{flex:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    border-radius:10px;padding:8px 13px;font-size:13.5px;font-weight:700}
+  .sheet h3{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.14em;margin:18px 0 9px}
+  .branch{border:1px solid var(--line);border-radius:14px;background:var(--panel2);padding:12px 14px;margin-bottom:10px}
+  .branch .b-row{display:flex;align-items:baseline;gap:9px}
+  .branch .b-name{font-size:15.5px;font-weight:900;flex:1}
+  .branch .b-pct{font-family:"IBM Plex Mono",monospace;font-size:19px;font-weight:600;color:var(--teal)}
+  .branch .b-why{font-size:12px;color:var(--muted);margin:3px 0 9px;line-height:1.6}
+  .branch .checks{margin-top:2px}
+  .sheet .wait-chips{padding:0}
+  .sheet-foot{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
+  /* ---------- v3: 体感 / 典型长相 / 内嵌下一层 ---------- */
+  .state-btn,.chip,.check,.wait-chip{min-height:2.5rem}
+  .state-btn:active,.chip:active,.check:active,.btn:active{transform:scale(.97)}
+  .m-hint{font-size:11.5px;color:var(--muted);font-weight:400;margin:-3px 0 7px;line-height:1.5}
+  .m-hint b{color:var(--teal);font-family:"IBM Plex Mono","Noto Sans SC",monospace;font-weight:600}
+  .measure-group{padding:12px 16px 2px;font-size:12px;font-weight:900;color:var(--teal);letter-spacing:.12em;
+    border-top:1px solid var(--line);background:var(--panel2)}
+  .measure-group:first-child{border-top:none}
+  .measure-group span{color:var(--muted);font-weight:500;letter-spacing:0}
+  .statusbar{
+    position:sticky;top:8px;z-index:40;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;
+    background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(8px);
+    border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+    padding:10px 14px;margin-bottom:14px;font-size:13.5px;line-height:1.5;
+  }
+  .statusbar .sb-main{font-weight:900}
+  .statusbar .sb-main .pct{color:var(--amber);font-family:"IBM Plex Mono",monospace}
+  .statusbar .sb-sub{color:var(--muted)}
+  .statusbar .sb-spacer{flex:1}
+  .statusbar button{border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    border-radius:9px;padding:7px 12px;font-size:13px;font-weight:700;min-height:2.5rem}
+  .statusbar button:hover{border-color:var(--teal)}
+  .layer{display:none;margin-top:14px;border-color:color-mix(in srgb,var(--teal) 45%,transparent)}
+  .layer.show{display:block;animation:layerIn .22s ease}
+  @keyframes layerIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .layer-body{padding:2px 16px 16px}
+  .layer-body>p.intro{margin:0 0 12px;color:var(--muted);font-size:13px;line-height:1.65}
+  .look{
+    background:var(--teal-soft);border:1px solid color-mix(in srgb,var(--teal) 30%,transparent);
+    border-radius:12px;padding:10px 13px;margin:0 0 11px;font-size:13.5px;line-height:1.75;
+  }
+  .look b.taglook{color:var(--teal);font-weight:900;margin-right:6px;white-space:nowrap}
+  .branch .look{margin:8px 0 10px;background:var(--panel)}
+  .layer .wait-chips{padding:0}
+  .template-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:4px 16px 8px}
+  @media (max-width:860px){.template-grid{grid-template-columns:1fr 1fr}}
+  @media (max-width:520px){.template-grid{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="lede">
+      <h1>看到一个征象，<span class="accent">脑图自动展开</span>下一步想什么</h1>
+      <p>点一个发现（如左房扩大），下方立刻展开下一层（不跳页）：要考虑哪些病因、每个病在超声上「典型长相」是什么、每条要补问/补测什么；同时把「正在等待完善的内容」排成队列，并按信息价值推荐下一步最该测什么。发现叠加得越多，指向越收敛。</p>
+    </div>
+    <div class="toolbar">
+      <button class="btn" id="btnExample" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>
+        载入示例病例
+      </button>
+      <button class="btn" id="btnExampleDcm" type="button">扩心病示例（EPSS）</button>
+      <button class="btn" id="btnClear" type="button">清空</button>
+      <button class="btn primary" id="btnSummary" type="button">生成思路小结</button>
+    </div>
+  </div>
+
+  <div class="redflag" id="redFlag" role="alert"></div>
+
+  <div class="statusbar" id="statusBar" aria-live="polite"></div>
+
+  <div class="grid">
+    <!-- 1 findings -->
+    <section class="card" aria-label="征象录入">
+      <div class="card-h">
+        <h2><span class="step">1</span>正式测量节点 · 22 项</h2>
+        <span class="sub">已完成 <span class="sel-count" id="selCount">0/22</span></span>
+      </div>
+      <div class="search"><input id="search" type="search" placeholder="搜索测量项，如：左房 / EF / EPSS / 反流" aria-label="搜索测量项"></div>
+      <div id="findingGroups"></div>
+      <div class="findings-foot">
+        <p>先是科室常规 15 项，再是 M 型 / 心功能 7 项（EF、EDV、ESV、SV、CO、FS、EPSS）。测完一项就点「正常」或异常程度（再点一次取消），未点的就是队列里「正在等待完善」的测量；点异常会在脑图下方就地展开下一层，不跳页、不遮挡。补充观察覆盖瓣膜结构、应变、分流与不能漏诊的征象。</p>
+      </div>
+    </section>
+
+    <!-- 2 map + next -->
+    <div>
+      <section class="screen-card" aria-label="思维脑图">
+        <div class="screen-h">
+          <h2><span class="step">2</span>思维脑图</h2>
+          <div class="legend">
+            <span><i style="background:var(--cyan)"></i>征象 → 病因</span>
+            <span><i style="background:var(--orange)"></i>当前首选</span>
+            <span>线越粗，关联越强</span>
+          </div>
+        </div>
+        <svg id="map" viewBox="0 0 640 470" role="img" aria-label="征象与鉴别病因的脑图"></svg>
+        <p class="map-empty" id="mapEmpty">还没有点亮征象。试着点左侧的 <b>「左房扩大」</b>，或直接「载入示例病例」，看脑图如何展开。</p>
+      </section>
+
+      <section class="card layer" id="layerCard" aria-label="下一层鉴别分支"></section>
+
+      <section class="card next" aria-label="下一步补查">
+        <div class="card-h">
+          <h2>下一步最该补的 3 件事</h2>
+          <span class="sub">按鉴别排序自动汇总</span>
+        </div>
+        <div id="nextBox"><p class="next-empty">点亮征象后，这里会汇总当前最优先的问诊、复查切面与测量——不用在每个病因里逐条翻。</p></div>
+      </section>
+
+      <section class="card wait" aria-label="正在等待完善的内容">
+        <div class="card-h">
+          <h2>正在等待完善的内容</h2>
+          <span class="sub">测完回填，队列实时更新</span>
+        </div>
+        <div id="waitBox"></div>
+      </section>
+
+      <section class="card summary" id="summaryCard" aria-label="思路小结">
+        <div class="card-h"><h2>思路小结</h2><span class="sub">可复制进报告备注 / 病历</span></div>
+        <textarea id="summaryText" readonly aria-label="生成的思路小结文本"></textarea>
+        <div class="row">
+          <button class="btn primary" id="btnCopy" type="button">复制小结</button>
+          <span class="copy-ok" id="copyOk">已复制 ✓</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- 3 ranking -->
+    <section class="card col-rank" aria-label="鉴别排序">
+      <div class="card-h">
+        <h2><span class="step">3</span>鉴别排序 · 逐条核查</h2>
+        <span class="sub">点开条目回填补查</span>
+      </div>
+      <div id="rankBox"></div>
+      <p class="disclaimer">百分比为经验提示强度（按发现叠加的经验权重计算，相关征象叠加边际递减），未经临床校准，不是患病概率，不能替代临床判断。补查项点一次记为「已确认支持」，再点记为「已排除 / 阴性」，第三次恢复待查，排序会随之更新。</p>
+    </section>
+  </div>
+
+  <!-- 基础模板说明：方便逐条一起完善 -->
+  <section class="card future" aria-label="基础模板结构">
+    <div class="card-h">
+      <h2>基础模板 · 我们一起逐条完善</h2>
+      <span class="sub">结构已定型，内容可逐条校准</span>
+    </div>
+    <div class="template-grid">
+      <div class="flow-step">
+        <h3><span>A</span>测量节点（22 项）</h3>
+        <p>常规 15 项 + M 型/心功能 7 项（EF、EDV、ESV、SV、CO、FS、EPSS）。每项有正常/异常程度与参考提示，阈值按你们实验室标准改。</p>
+      </div>
+      <div class="flow-step">
+        <h3><span>B</span>疾病分支（21 条）</h3>
+        <p>每条固定四件套：典型长相（对照着找）、关联征象权重、待补查清单、反证提示。缺哪条病、哪条长相写得不准，逐条补。</p>
+      </div>
+      <div class="flow-step">
+        <h3><span>C</span>组合规则</h3>
+        <p>多征象叠加时的网状联动，如「左室扩大 + EPSS 增大 + 弥漫运动减弱 → 扩张型心肌病权重再升」。你的临床经验主要沉淀在这里。</p>
+      </div>
+      <div class="flow-step">
+        <h3><span>D</span>待你确认清单</h3>
+        <p>各测值阈值、EPSS 界值、分支先后顺序、百分比权重手感——你点一遍把不对的告诉我，我逐条调，模板越用越像你的思维。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- future integration -->
+  <section class="card future" aria-label="接入报告系统的设想">
+    <div class="card-h">
+      <h2>将来接入报告 / 彩超系统 AI 的路径</h2>
+      <span class="sub">从手动点选到自动提示</span>
+    </div>
+    <div class="flow">
+      <div class="flow-step">
+        <h3><span>01</span>测量值自动触发</h3>
+        <p>报告系统读到测值越过阈值（如左房容积指数升高），自动点亮对应征象，无需医生额外录入。</p>
+      </div>
+      <div class="flow-step">
+        <h3><span>02</span>鉴别清单弹出</h3>
+        <p>按脑图弹出要考虑的病因与每条需补的信息：问诊、节律、复查切面、补测参数，嵌入报告界面侧栏。</p>
+      </div>
+      <div class="flow-step">
+        <h3><span>03</span>边做边回填</h3>
+        <p>继续扫查中新增的征象与补查结果实时回填，可能性动态升降，提示医生当前最该排除什么。</p>
+      </div>
+      <div class="flow-step">
+        <h3><span>04</span>沉淀为报告提示</h3>
+        <p>检查结束生成思路小结与建议（如「建议结合血压史 / 心电图」），医生确认后写入报告，减少漏诊漏报。</p>
+      </div>
+    </div>
+    <div class="thresh" aria-label="自动触发阈值示例">
+      <span><b>左房容积指数</b> &gt; 34 mL/m² → 左房扩大</span>
+      <span><b>室间隔厚度</b> ≥ 12 mm → 室间隔增厚</span>
+      <span><b>EF</b> &lt; 50% → 收缩功能减低</span>
+      <span><b>FS</b> &lt; 25% → 短轴缩短率减低</span>
+      <span><b>EPSS</b> &gt; 7 mm → 左室收缩功能减低 / 考虑扩张型心肌病</span>
+      <span><b>平均 E/e′</b> &gt; 14 → 舒张功能减退</span>
+      <span><b>三尖瓣反流速度</b> &gt; 2.8 m/s → 肺动脉压升高征象</span>
+      <span>阈值为示例，落地时按本实验室标准校准</span>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ================= 知识库：科室常规测量 15 项 =================
+   每项可点选异常状态；fx 为该项异常对各病因的基础权重，
+   状态的 m 为程度系数（轻/中/重或扩大/明显扩大），权重 = fx × m */
+var MEASURES = [
+  {id:"la", name:"左房大小", fx:{htn:30, af:28, mitral:22, rhd:20, asd:16, dcm:12, restrictive:10, amyloid:8},
+   states:[{label:"扩大", n:"左房扩大", m:1}, {label:"明显扩大", n:"左房明显扩大", m:1.35, severe:true}]},
+  {id:"lv", name:"左室大小", fx:{dcm:34, mitral:20, aortic:18, ischemic:18, htn:16, athlete:16, highoutput:14},
+   states:[{label:"扩大", n:"左室扩大", m:1}, {label:"明显扩大", n:"左室明显扩大", m:1.35, severe:true},
+           {label:"缩小", n:"左室缩小", m:0.6, fx:{amyloid:14, restrictive:14, hcm:10, pericardial:8}}]},
+  {id:"ivs", name:"室间隔厚度", fx:{hcm:40, htn:34, aortic:14, amyloid:10},
+   states:[{label:"增厚", n:"室间隔增厚", m:1}, {label:"明显增厚 ≥15mm", n:"室间隔明显增厚", m:1.35, severe:true}]},
+  {id:"lvw", name:"左室后壁厚度", fx:{htn:34, amyloid:26, aortic:16, hcm:8},
+   states:[{label:"增厚", n:"左室后壁增厚", m:1}, {label:"明显增厚", n:"左室后壁明显增厚", m:1.35, severe:true}]},
+  {id:"aao", name:"升主动脉宽度", fx:{aortic:24, marfan:20, htn:18, dissection:10},
+   states:[{label:"增宽", n:"升主动脉增宽", m:1}, {label:"明显增宽", n:"升主动脉明显增宽", m:1.4, severe:true}]},
+  {id:"sinus", name:"主动脉窦部宽度", fx:{aortic:26, marfan:24, htn:14, dissection:10},
+   states:[{label:"增宽", n:"主动脉窦部增宽", m:1}, {label:"明显增宽", n:"主动脉窦部明显增宽", m:1.4, severe:true}]},
+  {id:"rv", name:"右室大小", fx:{asd:30, ph:30, vsd:16, pda:14, dcm:14, athlete:12},
+   states:[{label:"扩大", n:"右室扩大", m:1}, {label:"明显扩大", n:"右室明显扩大", m:1.35, severe:true}]},
+  {id:"ra", name:"右房大小", fx:{ph:26, asd:24, af:16, restrictive:12, dcm:10},
+   states:[{label:"扩大", n:"右房扩大", m:1}, {label:"明显扩大", n:"右房明显扩大", m:1.35, severe:true}]},
+  {id:"pa", name:"主肺动脉宽度", fx:{ph:28, asd:18, vsd:14, pda:16},
+   states:[{label:"增宽", n:"主肺动脉增宽", m:1}, {label:"明显增宽", n:"主肺动脉明显增宽", m:1.35, severe:true}]},
+  {id:"mvflow", name:"二尖瓣频谱", fx:{},
+   states:[
+     {label:"舒张功能减退", n:"二尖瓣频谱示舒张功能减退", m:1, fx:{htn:24, amyloid:22, restrictive:20, hcm:16, af:10}},
+     {label:"充盈压升高 E/e′↑", n:"左室充盈压升高", m:1, fx:{htn:20, amyloid:20, restrictive:18, hcm:14, dcm:12, mitral:10}},
+     {label:"单峰 / 节律不齐", n:"二尖瓣频谱单峰·节律不齐", m:1, fx:{af:30, htn:8}}
+   ]},
+  {id:"mr", name:"二尖瓣反流", fx:{mitral:38, rhd:18, degenerative:16, dcm:18, ischemic:16, af:12, endo:10, htn:8},
+   states:[{label:"轻度", n:"二尖瓣轻度反流", m:0.45}, {label:"中度", n:"二尖瓣中度反流", m:0.85},
+           {label:"重度", n:"二尖瓣重度反流", m:1.3, severe:true}]},
+  {id:"ar", name:"主动脉瓣反流", fx:{aortic:42, endo:14, dissection:12, marfan:12, degenerative:10, dcm:8, highoutput:6},
+   states:[{label:"轻度", n:"主动脉瓣轻度反流", m:0.45}, {label:"中度", n:"主动脉瓣中度反流", m:0.85},
+           {label:"重度", n:"主动脉瓣重度反流", m:1.3, severe:true}]},
+  {id:"tr", name:"三尖瓣反流", fx:{ph:26, asd:12, mitral:10, rhd:8, endo:8},
+   states:[{label:"轻度", n:"三尖瓣轻度反流", m:0.4}, {label:"中度", n:"三尖瓣中度反流", m:0.85},
+           {label:"重度", n:"三尖瓣重度反流", m:1.3, severe:true}]},
+  {id:"pap", name:"肺动脉压力", fx:{ph:42, asd:14, vsd:14, pda:14, mitral:14, rhd:12},
+   states:[{label:"轻度升高", n:"肺动脉压力轻度升高", m:0.7}, {label:"中度升高", n:"肺动脉压力中度升高", m:1},
+           {label:"重度升高", n:"肺动脉压力重度升高", m:1.35, severe:true}]},
+  {id:"wm", name:"室壁运动观察", fx:{},
+   states:[
+     {label:"节段性减弱", n:"节段性室壁运动减弱", m:1, fx:{ischemic:48, dcm:-8}},
+     {label:"弥漫性减弱", n:"室壁运动弥漫性减弱", m:1, fx:{dcm:34, ischemic:16, amyloid:10}},
+     {label:"室壁瘤 / 矛盾运动", n:"室壁瘤形成", m:1, fx:{ischemic:44}, severe:true}
+   ]},
+  /* ===== M 型 / 心功能组：日常通管 M 型测 EF、EDV、CO、FS 等 ===== */
+  {id:"efm", group:"M 型 / 心功能", name:"EF 值", hint:"参考 <b>≥50%</b>（M 型 Teichholz / Simpson 双平面）",
+   fx:{dcm:36, ischemic:28, htn:14, mitral:10, amyloid:8, aortic:8},
+   states:[{label:"轻度减低 40–49%", n:"EF 轻度减低", m:0.7},
+           {label:"中度减低 30–39%", n:"EF 中度减低", m:1},
+           {label:"重度减低 <30%", n:"EF 重度减低", m:1.35, severe:true}]},
+  {id:"edv", group:"M 型 / 心功能", name:"EDV 左室舒张末容积", hint:"按体表面积校正（EDV 指数）判断",
+   fx:{dcm:34, mitral:18, aortic:16, ischemic:16, athlete:16, highoutput:14, htn:10},
+   states:[{label:"增大", n:"EDV 增大", m:1}, {label:"明显增大", n:"EDV 明显增大", m:1.35, severe:true}]},
+  {id:"esv", group:"M 型 / 心功能", name:"ESV 左室收缩末容积", hint:"ESV 增大常比 EDV 更早提示收缩功能受损",
+   fx:{dcm:36, ischemic:26, htn:12, mitral:10},
+   states:[{label:"增大", n:"ESV 增大", m:1}, {label:"明显增大", n:"ESV 明显增大", m:1.35, severe:true}]},
+  {id:"sv", group:"M 型 / 心功能", name:"SV 每搏输出量", hint:"参考约 <b>60–100 mL</b>，结合心率与体表面积",
+   fx:{},
+   states:[
+     {label:"减低", n:"SV 减低", m:1, fx:{dcm:24, amyloid:20, restrictive:18, aortic:16, pericardial:14, ischemic:12, hcm:8}},
+     {label:"升高", n:"SV 升高", m:1, fx:{highoutput:28, aortic:14, mitral:12, athlete:12, asd:10, vsd:10, pda:10}}
+   ]},
+  {id:"co", group:"M 型 / 心功能", name:"CO 心输出量", hint:"参考约 <b>4–8 L/min</b>（SV × 心率）",
+   fx:{},
+   states:[
+     {label:"减低", n:"CO 减低", m:1, fx:{dcm:26, amyloid:18, restrictive:16, pericardial:16, aortic:14, ischemic:12}},
+     {label:"升高", n:"CO 升高", m:1, fx:{highoutput:30, athlete:10, asd:8, pda:8}}
+   ]},
+  {id:"fs", group:"M 型 / 心功能", name:"FS 短轴缩短率", hint:"参考约 <b>25–45%</b>（M 型）",
+   fx:{dcm:36, ischemic:24, htn:12, mitral:8},
+   states:[{label:"减低", n:"FS 减低", m:1},
+           {label:"明显减低", n:"FS 明显减低", m:1.35, severe:true},
+           {label:"升高（高动力）", n:"FS 升高·高动力状态", m:0.7, fx:{highoutput:20, hcm:12, mitral:8}}]},
+  {id:"epss", group:"M 型 / 心功能", name:"EPSS 二尖瓣 E 峰-室间隔距离", hint:"正常 <b>&lt;7 mm</b>；增大是扩张型心肌病 / 左室收缩功能减低的重要征象",
+   fx:{dcm:38, ischemic:18, htn:8},
+   states:[{label:"增大 >7mm", n:"EPSS 增大", m:1},
+           {label:"明显增大", n:"EPSS 明显增大", m:1.35, severe:true}]}
+];
+var M_BY_ID = {}; MEASURES.forEach(function(m){ M_BY_ID[m.id] = m; });
+
+/* 补充观察（常规 15 项之外、鉴别时常需点亮的征象），按组呈现 */
+var EXTRA = [
+  /* 瓣膜结构 */
+  {id:"ms",   group:"瓣膜结构", name:"二尖瓣狭窄",       fx:{mitral:45, rhd:38, af:24, ph:16}},
+  {id:"as",   group:"瓣膜结构", name:"主动脉瓣狭窄",     fx:{aortic:45, degenerative:30, amyloid:12, htn:10}},
+  {id:"mvp",  group:"瓣膜结构", name:"二尖瓣脱垂",       fx:{mitral:34, marfan:10}},
+  {id:"calc", group:"瓣膜结构", name:"瓣膜 / 瓣环钙化",  fx:{degenerative:36, aortic:14, mitral:12, amyloid:8}},
+  {id:"bav",  group:"瓣膜结构", name:"主动脉瓣二叶畸形", fx:{aortic:36, marfan:8, dissection:8}},
+  {id:"rheu", group:"瓣膜结构", name:"瓣叶增厚粘连",     fx:{rhd:40, mitral:20, aortic:12}},
+  {id:"prost",group:"瓣膜结构", name:"人工瓣功能异常",   fx:{endo:16, mitral:12, aortic:12}},
+  /* 功能参数 */
+  {id:"lavi", group:"功能参数", name:"左房容积指数↑",    fx:{htn:20, af:20, mitral:16, rhd:14, restrictive:12}},
+  {id:"gls",  group:"功能参数", name:"纵向应变 GLS 减低", fx:{amyloid:22, hcm:16, ischemic:14, htn:10}},
+  {id:"tapse",group:"功能参数", name:"TAPSE 减低",       fx:{ph:30, dcm:12, ischemic:8}},
+  {id:"ivc",  group:"功能参数", name:"IVC 增宽塌陷差",   fx:{ph:24, restrictive:16, pericardial:14, dcm:10}},
+  {id:"pv",   group:"功能参数", name:"肺静脉频谱异常",   fx:{restrictive:18, amyloid:14, htn:12, af:10}},
+  {id:"rvw",  group:"功能参数", name:"右室壁增厚",       fx:{ph:34, vsd:10}},
+  /* 分流与先心 */
+  {id:"asd",  group:"分流与先心", name:"房间隔中断伴分流", fx:{asd:55, ph:10}},
+  {id:"vsd",  group:"分流与先心", name:"室间隔中断伴分流", fx:{vsd:55, ph:12, endo:8}},
+  {id:"pda",  group:"分流与先心", name:"动脉导管未闭分流", fx:{pda:55, ph:12, endo:8}},
+  {id:"papvc",group:"分流与先心", name:"肺静脉异位引流?",  fx:{asd:24, ph:14}},
+  /* 不能漏诊 */
+  {id:"veg",  group:"不能漏诊", name:"瓣膜赘生物",       fx:{endo:58}, red:"疑似瓣膜赘生物：感染性心内膜炎不能漏诊——追问发热、血培养、栓塞征象，建议经食道超声进一步评估。"},
+  {id:"flap", group:"不能漏诊", name:"内膜片 / 夹层征象", fx:{dissection:60, marfan:14}, red:"疑似主动脉内膜片：急性主动脉综合征不能漏诊——立即结合胸痛史与血压双侧对比，建议急诊 CTA 明确。"},
+  {id:"throm",group:"不能漏诊", name:"心腔血栓 / 占位",  fx:{ischemic:16, af:14, dcm:12, endo:8}, red:"心腔内血栓/占位：注意脱落栓塞风险，结合节律、心梗史与抗凝情况，建议进一步影像鉴别血栓与肿瘤。"},
+  {id:"laa",  group:"不能漏诊", name:"左心耳血栓 / 显影", fx:{af:30, rhd:14, mitral:12}, red:"左心耳血栓/自发显影：复律或介入前必须明确，建议经食道超声确认。"},
+  {id:"eff",  group:"不能漏诊", name:"心包积液",         fx:{pericardial:42, amyloid:10, highoutput:6}},
+  {id:"perithick", group:"不能漏诊", name:"心包增厚 / 钙化", fx:{pericardial:36, restrictive:-6}}
+];
+var E_BY_ID = {}; EXTRA.forEach(function(f){ E_BY_ID[f.id] = f; });
+
+/* 组合规则：多个发现叠加时的网状联动（在单项权重之外增减） */
+var COMBOS = [
+  {label:"室间隔与后壁对称增厚", fx:{htn:10, amyloid:8, hcm:-14},
+   test:function(s){ return s.ivs !== undefined && s.lvw !== undefined; }},
+  {label:"室间隔增厚而后壁未增厚（不对称）", fx:{hcm:8},
+   test:function(s){ return s.ivs !== undefined && s.lvw === undefined; }},
+  {label:"右房右室扩大 + 肺动脉压升高", fx:{ph:14, asd:6},
+   test:function(s){ return s.ra !== undefined && s.rv !== undefined && s.pap !== undefined; }},
+  {label:"三尖瓣反流 + 肺动脉压升高", fx:{ph:10},
+   test:function(s){ return s.tr !== undefined && s.pap !== undefined; }},
+  {label:"左房扩大 + 二尖瓣频谱单峰", fx:{af:16},
+   test:function(s){ return s.la !== undefined && s.mvflow === 2; }},
+  {label:"左室扩大 + 室壁运动弥漫减弱", fx:{dcm:14},
+   test:function(s){ return s.lv !== undefined && s.lv < 2 && s.wm === 1; }},
+  {label:"左室扩大 + 节段性运动减弱", fx:{ischemic:12},
+   test:function(s){ return s.lv !== undefined && s.lv < 2 && s.wm === 0; }},
+  {label:"窦部与升主动脉同时增宽", fx:{aortic:12},
+   test:function(s){ return s.sinus !== undefined && s.aao !== undefined; }},
+  {label:"左房扩大 + 左室壁增厚", fx:{htn:8},
+   test:function(s){ return s.la !== undefined && (s.ivs !== undefined || s.lvw !== undefined); }},
+  {label:"双房扩大而心室不大", fx:{restrictive:14, amyloid:10},
+   test:function(s){ return s.la !== undefined && s.ra !== undefined && s.lv === undefined; }},
+  {label:"右心扩大 + 主肺动脉增宽", fx:{ph:10, asd:8, pda:6},
+   test:function(s){ return (s.rv !== undefined || s.ra !== undefined) && s.pa !== undefined; }},
+  {label:"左室扩大 + 重度二尖瓣反流", fx:{mitral:8, dcm:6},
+   test:function(s){ return s.lv !== undefined && s.lv < 2 && s.mr === 2; }},
+  {label:"主动脉根部增宽 + 主动脉瓣反流", fx:{marfan:10, aortic:8, dissection:6},
+   test:function(s){ return (s.sinus !== undefined || s.aao !== undefined) && s.ar !== undefined; }},
+  {label:"左室扩大 + EPSS 增大", fx:{dcm:12},
+   test:function(s){ return s.lv !== undefined && s.lv < 2 && s.epss !== undefined; }},
+  {label:"EPSS 增大 + 室壁运动弥漫减弱", fx:{dcm:12},
+   test:function(s){ return s.epss !== undefined && s.wm === 1; }},
+  {label:"EDV 增大 + EF/FS 减低（M 型心功能组合）", fx:{dcm:10, ischemic:6},
+   test:function(s){ return s.edv !== undefined && (s.efm !== undefined || s.fs === 0 || s.fs === 1); }},
+  {label:"腔室扩大而 EF 正常（生理性/高输出）", fx:{athlete:10, highoutput:8, dcm:-10},
+   test:function(s, n){ return s.lv !== undefined && s.lv < 2 && n.efm; }},
+  {label:"SV/CO 升高 + 腔室扩大", fx:{highoutput:12},
+   test:function(s){ return (s.sv === 1 || s.co === 1) && (s.lv !== undefined || s.la !== undefined); }},
+  {label:"EF 减低 + SV/CO 减低（低输出）", fx:{dcm:8, amyloid:6},
+   test:function(s){ return s.efm !== undefined && (s.sv === 0 || s.co === 0); }}
+];
+
+/* ================= 知识库：鉴别病因 =================
+   base: 基础权重；checks: 需补充的信息，delta 为确认后权重变化 */
+var DX = [
+  {id:"htn", name:"高血压性心脏改变", base:12,
+   look:"左室壁向心性（对称性）增厚、左房扩大，舒张功能先受损（E/A 减低、E/e′ 升高）；晚期左室扩大、EF 减低。可伴升主动脉增宽、主动脉瓣轻度反流。",
+   against:"血压长期正常、室壁增厚呈明显不对称或伴 LVOT 压差时，要转向肥厚型心肌病等其他病因。",
+   checks:[
+     {tag:"问诊", t:"确诊高血压病史 / 最高血压 / 服药情况", d:22},
+     {tag:"测量", t:"诊室血压复测，必要时建议动态血压", d:12},
+     {tag:"复查", t:"左室壁厚度与左房容积指数定量", d:8},
+     {tag:"问诊", t:"打鼾 / 睡眠呼吸暂停（夜间高血压线索）", d:8}
+   ]},
+  {id:"af", name:"房颤相关心房重构", base:8,
+   look:"双房扩大以左房为著，左房容积指数升高；二尖瓣频谱 A 峰消失呈单峰、R-R 间期绝对不齐；左心耳血流减慢、自发显影甚至血栓。心室大小多正常。",
+   against:"节律整齐且无心悸史时权重下降；但阵发性房颤一次心电图阴性不能排除。",
+   checks:[
+     {tag:"心电", t:"心电图 / 扫查时节律是否整齐、心率多少", d:24},
+     {tag:"问诊", t:"心悸、胸闷发作史，饮酒与甲亢史", d:12},
+     {tag:"复查", t:"左房容积指数 + 左心耳血流 / 自发显影", d:10},
+     {tag:"病史", t:"甲状腺功能、既往房颤诊断", d:10}
+   ]},
+  {id:"asd", name:"房间隔缺损", base:3,
+   look:"右房、右室容量负荷性扩大，主肺动脉增宽，室间隔运动平直/矛盾；剑突下切面见房间隔回声中断，彩色多普勒左向右分流束；左心腔相对偏小。",
+   against:"右心无容量负荷征象、剑突下切面房间隔连续完整时基本可排除。",
+   checks:[
+     {tag:"复查", t:"剑突下切面专看房间隔有无回声中断", d:26},
+     {tag:"复查", t:"彩色多普勒分流方向与束宽", d:20},
+     {tag:"测量", t:"右房右室大小（右心容量负荷）", d:10},
+     {tag:"复查", t:"肺静脉异位引流、合并畸形", d:8}
+   ]},
+  {id:"hcm", name:"肥厚型心肌病", base:3,
+   look:"室间隔非对称性增厚（多在基底段，间隔/后壁比 >1.3），左室腔偏小、EF 正常或增高；可有二尖瓣 SAM 现象、LVOT 压差与二尖瓣反流，左房扩大。",
+   against:"增厚与高血压病程、血压水平相称且呈向心性均匀增厚时，更倾向高血压性改变。",
+   checks:[
+     {tag:"测量", t:"室间隔 / 后壁比值与增厚分布（基底段？心尖？）", d:18},
+     {tag:"复查", t:"LVOT 压差：静息 + Valsalva / 站立位", d:20},
+     {tag:"复查", t:"二尖瓣 SAM 现象、瓣叶冗长", d:14},
+     {tag:"问诊", t:"晕厥史、猝死家族史", d:14}
+   ]},
+  {id:"dcm", name:"扩张型心肌病", base:4,
+   look:"各房室弥漫性扩张（以左室为著、呈球形），室壁弥漫性运动减弱、增厚不明显；EPSS 增大、二尖瓣开放幅度减小呈「大心腔小开口」；EF、FS 明显减低，EDV/ESV 增大；功能性二尖瓣、三尖瓣反流，可伴附壁血栓与肺动脉压升高。",
+   against:"存在明确节段性运动异常或重度瓣膜病时，先按缺血性 / 瓣膜性解释。",
+   checks:[
+     {tag:"测量", t:"EPSS：二尖瓣前叶 E 峰至室间隔距离（>7mm 增大，扩心重要征象）", d:18},
+     {tag:"测量", t:"M 型 EF / FS 与 EDV、ESV 定量（EF、FS 减低，容积增大）", d:14},
+     {tag:"复查", t:"室壁运动是否弥漫减弱、各房室是否弥漫扩张（区别于节段性）", d:16},
+     {tag:"复查", t:"二尖瓣开放幅度减小「大心腔小开口」+ 功能性二尖瓣/三尖瓣反流", d:12},
+     {tag:"问诊", t:"饮酒、化疗药物、病毒性心肌炎病史", d:12},
+     {tag:"病史", t:"心衰症状、BNP、家族史", d:10}
+   ]},
+  {id:"ischemic", name:"缺血性心肌病 / 冠心病", base:6,
+   look:"节段性室壁运动减弱/消失，按冠脉供血区分布，病变段室壁变薄、回声增强；左室可扩大、EF 减低；乳头肌功能不全致二尖瓣反流，严重者室壁瘤、附壁血栓。",
+   against:"室壁运动弥漫均匀、无对应冠脉分布的节段异常时权重下降。",
+   checks:[
+     {tag:"复查", t:"节段性运动异常对应的冠脉供血区", d:18},
+     {tag:"问诊", t:"胸痛 / 心绞痛、心梗与支架病史", d:20},
+     {tag:"心电", t:"心电图缺血改变、病理性 Q 波", d:12},
+     {tag:"病史", t:"糖尿病、血脂、吸烟等危险因素", d:8}
+   ]},
+  {id:"mitral", name:"二尖瓣疾病", base:5,
+   look:"瓣叶增厚/脱垂/腱索断裂等结构异常，反流束源于瓣口；左房、左室容量负荷性扩大；原发性反流瓣叶本身有病变，功能性反流瓣叶正常、瓣环扩大、瓣叶被牵拉对合不良。",
+   against:"反流为功能性（瓣叶结构正常、左室扩大牵拉）时，原发病因在心室而非瓣膜。",
+   checks:[
+     {tag:"复查", t:"瓣叶增厚 / 脱垂 / 腱索断裂等结构改变", d:20},
+     {tag:"测量", t:"反流定量：缩流颈、EROA、反流容积", d:12},
+     {tag:"复查", t:"区分原发性与功能性（继发性）反流", d:14},
+     {tag:"问诊", t:"风湿热史、感染性心内膜炎线索", d:10}
+   ]},
+  {id:"aortic", name:"主动脉瓣 / 根部疾病", base:5,
+   look:"瓣叶增厚钙化、二叶瓣或开放受限，跨瓣压差升高（狭窄）或反流束入左室流出道（反流）；主动脉窦部/升主动脉增宽，左室向心性增厚或扩大。",
+   against:"瓣叶结构与开放正常、根部内径与体表面积相称时可排除。",
+   checks:[
+     {tag:"复查", t:"瓣叶数目（二叶瓣？）、钙化与开放幅度", d:18},
+     {tag:"测量", t:"跨瓣压差 / 瓣口面积，或反流定量", d:14},
+     {tag:"测量", t:"主动脉根部与升主动脉内径", d:10},
+     {tag:"问诊", t:"胸痛、晕厥、马凡综合征体征与家族史", d:10}
+   ]},
+  {id:"ph", name:"肺动脉高压 · 右心负荷过重", base:5,
+   look:"右房右室扩大、右室壁增厚，室间隔受压变平（D 形左室），主肺动脉增宽；三尖瓣反流速度增快，TAPSE 可减低，IVC 增宽塌陷差。",
+   against:"三尖瓣反流速度不高且右心大小、室壁正常时，不支持肺动脉高压。",
+   checks:[
+     {tag:"测量", t:"三尖瓣反流峰速估测肺动脉收缩压", d:18},
+     {tag:"复查", t:"右室大小 / 壁厚 / 功能（TAPSE）", d:12},
+     {tag:"复查", t:"先排除左心疾病与分流性先心病", d:12},
+     {tag:"问诊", t:"慢性肺病、肺栓塞、结缔组织病史", d:12}
+   ]},
+  {id:"amyloid", name:"心脏淀粉样变 / 浸润性病变", base:2,
+   look:"室壁增厚但心电图低电压（增厚与电压不匹配），心肌颗粒样闪烁回声，房间隔、瓣膜增厚；双房扩大、心室腔偏小，纵向应变心尖保留；少量心包积液常见。",
+   against:"心电图电压增高、室壁增厚与高血压相称时不支持；低电压 + 增厚是关键矛盾点。",
+   checks:[
+     {tag:"心电", t:"肢体导联低电压（与室壁增厚不匹配）", d:22},
+     {tag:"复查", t:"心肌颗粒样回声、瓣膜 / 房间隔增厚", d:14},
+     {tag:"复查", t:"纵向应变：心尖保留（cherry-on-top）", d:18},
+     {tag:"问诊", t:"腕管综合征、多发性骨髓瘤线索", d:12}
+   ]},
+  {id:"athlete", name:"生理性重构（运动员心脏）", base:3,
+   look:"左室（可伴右室、双房）均匀扩大，壁厚轻度增加且与腔径成比例；EF、舒张功能正常，无节段性异常，静息心动过缓。",
+   against:"LVEF 明显减低、舒张功能异常或有症状时不能用生理性解释。",
+   checks:[
+     {tag:"问诊", t:"长期耐力运动训练史", d:22},
+     {tag:"测量", t:"左室扩大与壁厚是否成比例、LVEF 正常", d:12},
+     {tag:"复查", t:"舒张功能正常、无节段性异常", d:10}
+   ]},
+  {id:"highoutput", name:"高输出 / 容量负荷（甲亢·贫血·分流）", base:3,
+   look:"各腔室轻中度扩大、心率增快，室壁运动增强（高动力），SV/CO 升高、EF 正常或增高；下腔静脉增宽，可伴功能性反流。",
+   against:"心率不快、无甲亢贫血线索且腔室扩大有明确结构病因时权重下降。",
+   checks:[
+     {tag:"问诊", t:"甲亢症状、贫血、妊娠、动静脉瘘", d:18},
+     {tag:"测量", t:"心率与心输出量是否增高", d:12},
+     {tag:"病史", t:"甲状腺功能、血红蛋白", d:12}
+   ]},
+  {id:"pericardial", name:"心包 / 全身性病因", base:3,
+   look:"心包腔内无回声区（积液），量大时心腔受压塌陷、IVC 增宽；缩窄时心包增厚钙化、室间隔抖动、呼吸性血流变异显著。",
+   against:"少量积液且无血流动力学影响时多为非特异性，结合临床随访即可。",
+   checks:[
+     {tag:"复查", t:"积液量与分布、心腔塌陷征象", d:14},
+     {tag:"复查", t:"呼吸变异：二尖瓣 / 三尖瓣血流", d:12},
+     {tag:"问诊", t:"甲减、结核、肿瘤、肾衰、炎症病史", d:16}
+   ]},
+  {id:"vsd", name:"室间隔缺损", base:3,
+   look:"室间隔回声中断，彩色多普勒左向右分流束穿过缺损；左房左室容量负荷性扩大，主肺动脉增宽；可伴膜部瘤、主动脉瓣脱垂。",
+   against:"各切面室间隔连续完整、无左向右分流束时基本可排除；小缺损注意膜部瘤遮挡。",
+   checks:[
+     {tag:"复查", t:"多切面扫室间隔：膜周部 / 肌部 / 干下型", d:26},
+     {tag:"复查", t:"分流方向与压差，估测右室压", d:18},
+     {tag:"测量", t:"左房左室容量负荷、肺动脉压", d:10},
+     {tag:"复查", t:"主动脉瓣脱垂、合并畸形", d:8}
+   ]},
+  {id:"pda", name:"动脉导管未闭", base:2,
+   look:"大动脉短轴/胸骨上窝见降主动脉与主肺动脉间导管，连续性左向右分流频谱；左房左室扩大，主肺动脉增宽。",
+   against:"胸骨上窝与大动脉短轴未见导管分流、左心无容量负荷时不支持。",
+   checks:[
+     {tag:"复查", t:"大动脉短轴 / 胸骨上窝看导管分流束", d:26},
+     {tag:"复查", t:"分流时相（连续性？）与压差", d:16},
+     {tag:"测量", t:"左房左室大小、肺动脉压", d:10},
+     {tag:"问诊", t:"杂音史、早产史、既往封堵史", d:8}
+   ]},
+  {id:"rhd", name:"风湿性瓣膜病", base:4,
+   look:"二尖瓣叶增厚、交界粘连、腱索融合缩短，舒张期瓣叶呈「曲棍球杆/圆顶」样，瓣口面积减小；左房明显扩大，常多瓣膜受累，合并房颤、肺动脉高压。",
+   against:"瓣叶无增厚粘连、交界无融合且无风湿热史时，退行性或功能性更可能。",
+   checks:[
+     {tag:"复查", t:"瓣叶增厚、交界粘连、腱索融合（曲棍球杆征）", d:22},
+     {tag:"测量", t:"二尖瓣口面积（描记 / 压差半降时间）", d:14},
+     {tag:"复查", t:"是否多瓣膜受累（主动脉瓣 / 三尖瓣）", d:12},
+     {tag:"问诊", t:"风湿热、链球菌感染史，抗 O / 血沉", d:12}
+   ]},
+  {id:"degenerative", name:"退行性钙化性瓣膜病", base:5,
+   look:"瓣叶/瓣环钙化强回声伴声影，老年多见；主动脉瓣钙化致狭窄或反流，二尖瓣环钙化；左室壁增厚、左房扩大。",
+   against:"年轻患者瓣叶增厚粘连为主时先考虑风湿性；二叶瓣钙化进展更早。",
+   checks:[
+     {tag:"复查", t:"瓣叶 / 瓣环钙化分布与程度", d:18},
+     {tag:"测量", t:"跨瓣压差、瓣口面积或反流定量", d:14},
+     {tag:"问诊", t:"年龄、肾功能、钙磷代谢", d:10},
+     {tag:"复查", t:"二尖瓣环钙化与左室流出道关系", d:8}
+   ]},
+  {id:"restrictive", name:"限制型心肌病", base:2,
+   look:"双房明显扩大而心室不大、壁厚可增加，充盈受限频谱（E 峰高尖、减速时间缩短），组织多普勒 e′ 减低；IVC 增宽，可伴少量心包积液。",
+   against:"心包增厚钙化、呼吸变异显著时先考虑缩窄性心包炎，两者鉴别是关键。",
+   checks:[
+     {tag:"复查", t:"双房扩大而心室不大、充盈受限频谱", d:20},
+     {tag:"复查", t:"组织多普勒 e′ 与肺静脉频谱", d:14},
+     {tag:"复查", t:"排除缩窄性心包炎：心包厚度、室间隔抖动", d:14},
+     {tag:"问诊", t:"淀粉样变、结节病、放疗、嗜酸粒细胞增多史", d:12}
+   ]},
+  {id:"endo", name:"感染性心内膜炎", base:2,
+   look:"瓣叶上不规则团块状赘生物随瓣叶摆动，瓣叶穿孔、腱索断裂致急性重度反流；可有瓣周脓肿、人工瓣摇摆/瓣周漏。",
+   against:"无发热、血培养阴性且瓣膜结构完整时不支持；但赘生物阴性不能单独排除。",
+   checks:[
+     {tag:"问诊", t:"发热、寒战、近期牙科 / 侵入操作史", d:20},
+     {tag:"病史", t:"血培养结果、炎症指标、栓塞征象", d:18},
+     {tag:"复查", t:"赘生物大小活动度、瓣叶穿孔、瓣周脓肿", d:20},
+     {tag:"复查", t:"建议经食道超声（人工瓣 / 可疑时）", d:12}
+   ]},
+  {id:"dissection", name:"主动脉夹层 / 急性主动脉综合征", base:2,
+   look:"主动脉腔内内膜片飘动、真假两腔血流信号不同；根部增宽、主动脉瓣反流，心包积液提示破裂风险；经胸阴性不能完全排除，需 CTA。",
+   against:"根部与升主动脉内径正常、无内膜片且无胸痛时不支持；经胸阴性不能完全排除。",
+   checks:[
+     {tag:"问诊", t:"突发撕裂样胸背痛、双侧血压差", d:24},
+     {tag:"复查", t:"内膜片、真假腔血流、心包积液", d:24},
+     {tag:"复查", t:"主动脉瓣反流机制、冠脉开口受累", d:14},
+     {tag:"病史", t:"建议急诊 CTA 明确范围（不能漏诊）", d:16}
+   ]},
+  {id:"marfan", name:"马凡综合征 / 结缔组织病", base:2,
+   look:"主动脉窦部呈梨形明显扩张（Z 值升高），升主动脉增宽，主动脉瓣反流；二尖瓣脱垂伴反流；体型瘦长、晶状体脱位等全身表现。",
+   against:"根部增宽与高血压、年龄相称且无体征家族史时，退行性扩张更常见。",
+   checks:[
+     {tag:"测量", t:"主动脉窦部内径 Z 值、根部形态", d:18},
+     {tag:"复查", t:"二尖瓣脱垂、主动脉瓣反流", d:12},
+     {tag:"问诊", t:"身高体型、晶状体脱位、家族猝死 / 夹层史", d:16},
+     {tag:"病史", t:"建议遗传咨询与全身评估", d:10}
+   ]}
+];
+var DX_BY_ID = {}; DX.forEach(function(d){ DX_BY_ID[d.id]=d; });
+
+/* ================= 状态 ================= */
+var selected = {};            // measureId -> stateIndex（15 项测量异常）
+var normalSel = {};           // measureId -> true（已测且正常）
+var extraSel = {};            // extraId -> true（补充观察）
+var checkState = {};          // "dxId:index" -> "yes"|"no"
+var openDx = {};              // dxId -> true（展开）
+var sheetFinding = null;      // 当前弹出层对应的发现 {name, fx}
+var NORMAL_FX = {             // fx 为空的测量项，正常时的负证据来源
+  mvflow:{htn:24, af:20, amyloid:16, restrictive:16},
+  wm:{ischemic:36, dcm:24},
+  sv:{dcm:24, amyloid:20, restrictive:18, highoutput:20},
+  co:{dcm:26, highoutput:24, pericardial:16}
+};
+var TOTAL = MEASURES.length;   // 常规 15 + M 型/心功能 7 = 22
+
+/* ================= 计算 ================= */
+function softCap(raw){
+  if(raw <= 75) return Math.max(2, raw);
+  return 75 + (raw - 75) * 0.35;
+}
+function computeDx(){
+  var rows = DX.map(function(dx){
+    var raw = dx.base, why = [], pos = [];
+    selectedList().forEach(function(f){
+      var w = f.fx[dx.id];
+      if(w){ if(w > 0) pos.push(w); else raw += w; why.push({name:f.name, w:w}); }
+    });
+    MEASURES.forEach(function(m){
+      if(!normalSel[m.id]) return;
+      var src = NORMAL_FX[m.id] || m.fx, base = src[dx.id];
+      if(base >= 12){
+        var w = -Math.max(3, Math.round(base * 0.25));
+        raw += w; why.push({name:m.name + "正常", w:w});
+      }
+    });
+    COMBOS.forEach(function(c){
+      if(!c.test(selected, normalSel)) return;
+      var w = c.fx[dx.id];
+      if(w){ if(w > 0) pos.push(w); else raw += w; why.push({name:"组合：" + c.label, w:w}); }
+    });
+    /* 相关征象（如 EF/FS/EDV/EPSS 同源）叠加边际递减，避免重复计数把所有分支顶满 */
+    pos.sort(function(a,b){ return b - a; });
+    pos.forEach(function(w, i){ raw += w * Math.pow(0.78, i); });
+    var confirmed = 0, excluded = 0;
+    dx.checks.forEach(function(c, i){
+      var s = checkState[dx.id + ":" + i];
+      if(s === "yes"){ raw += c.d; confirmed++; why.push({name:"✓ " + c.t, w:c.d}); }
+      if(s === "no"){ raw -= c.d; excluded++; why.push({name:"✕ " + c.t, w:-c.d}); }
+    });
+    why.sort(function(a,b){ return Math.abs(b.w) - Math.abs(a.w); });
+    return {dx:dx, raw:raw, pct:Math.round(Math.min(95, softCap(raw))),
+            why:why, confirmed:confirmed, excluded:excluded,
+            touched: why.some(function(w){ return w.w > 0; })};
+  });
+  rows = rows.filter(function(r){ return r.touched && r.pct >= 10; });
+  rows.sort(function(a,b){ return b.pct - a.pct || b.raw - a.raw; });
+  return rows;
+}
+/* 已点亮的发现统一成 {id, name, fx}，fx 已按程度系数缩放 */
+function selectedList(){
+  var out = [];
+  MEASURES.forEach(function(m){
+    var idx = selected[m.id];
+    if(idx === undefined) return;
+    var st = m.states[idx];
+    var src = st.fx || m.fx, fx = {};
+    Object.keys(src).forEach(function(k){ fx[k] = Math.round(src[k] * st.m); });
+    out.push({id:m.id, name:st.n, fx:fx});
+  });
+  EXTRA.forEach(function(f){
+    if(extraSel[f.id]) out.push({id:f.id, name:f.name, fx:f.fx});
+  });
+  return out;
+}
+
+/* ================= 渲染：征象 ================= */
+function renderFindings(filter){
+  var html = "", lastGroup = null;
+  MEASURES.forEach(function(m, mi){
+    if(filter && m.name.indexOf(filter) < 0 &&
+       !m.states.some(function(st){ return st.n.indexOf(filter) >= 0 || st.label.indexOf(filter) >= 0; }))
+      return;
+    var grp = m.group || "科室常规测量";
+    if(grp !== lastGroup){
+      lastGroup = grp;
+      html += '<div class="measure-group">' + grp +
+        (grp === "科室常规测量" ? ' <span>· 15 项</span>' : ' <span>· EF / EDV / ESV / SV / CO / FS / EPSS</span>') + '</div>';
+    }
+    var active = selected[m.id] !== undefined;
+    html += '<div class="measure' + (active ? ' active' : '') + '" id="m-' + m.id + '">';
+    html += '<div class="m-name"><span class="m-idx">' + (mi+1) + '</span>' + m.name +
+      (selected[m.id] === undefined && !normalSel[m.id]
+        ? ' <span style="font-size:11px;color:var(--amber);font-weight:700">· 待测</span>' : '') + '</div>';
+    if(m.hint) html += '<div class="m-hint">' + m.hint + '</div>';
+    html += '<div class="states">';
+    html += '<button type="button" class="state-btn normal" data-normal="' + m.id +
+      '" aria-pressed="' + (!!normalSel[m.id]) + '">' + (normalSel[m.id] ? '✓ ' : '') + '正常</button>';
+    m.states.forEach(function(st, si){
+      var on = selected[m.id] === si;
+      html += '<button type="button" class="state-btn' + (st.severe ? ' severe' : '') +
+        '" data-m="' + m.id + '" data-s="' + si + '" aria-pressed="' + on + '">' +
+        (on ? '✓ ' : '') + st.label + '</button>';
+    });
+    html += '</div></div>';
+  });
+  var groups = [];
+  EXTRA.forEach(function(f){ if(groups.indexOf(f.group) < 0) groups.push(f.group); });
+  groups.forEach(function(g){
+    var extras = EXTRA.filter(function(f){
+      return f.group === g && (!filter || f.name.indexOf(filter) >= 0 || g.indexOf(filter) >= 0);
+    });
+    if(!extras.length) return;
+    html += '<div class="fgroup"><h3>补充观察 · ' + g + '</h3><div class="chips">';
+    extras.forEach(function(f){
+      html += '<button type="button" class="chip" data-e="' + f.id + '" aria-pressed="' +
+        (!!extraSel[f.id]) + '">' + (extraSel[f.id] ? '<span class="tick" aria-hidden="true">✓</span>' : '') + f.name + '</button>';
+    });
+    html += '</div></div>';
+  });
+  document.getElementById("findingGroups").innerHTML =
+    html || '<p style="padding:4px 16px 14px;color:var(--muted);font-size:13.5px;margin:0">没有匹配的测量项，换个关键词试试。</p>';
+  var done = MEASURES.filter(function(m){
+    return selected[m.id] !== undefined || normalSel[m.id];
+  }).length;
+  document.getElementById("selCount").textContent =
+    done + "/" + TOTAL + " · 异常 " + selectedList().length + " 项";
+}
+
+/* ================= 渲染：脑图 ================= */
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function renderMap(rows){
+  var svg = document.getElementById("map");
+  var sel = selectedList();
+  document.getElementById("mapEmpty").style.display = sel.length ? "none" : "block";
+  var W = 640, H = 470, cx = 320, cy = H/2;
+  var top = rows.slice(0, 6);
+  var out = "";
+
+  /* 背景网格（超声屏质感） */
+  for(var gx = 40; gx < W; gx += 40)
+    out += '<line x1="'+gx+'" y1="14" x2="'+gx+'" y2="'+(H-14)+'" stroke="#16303f" stroke-width="1"/>';
+  for(var gy = 40; gy < H; gy += 40)
+    out += '<line x1="14" y1="'+gy+'" x2="'+(W-14)+'" y2="'+gy+'" stroke="#16303f" stroke-width="1"/>';
+
+  if(!sel.length){
+    /* 空状态：虚线示例节点 */
+    out += '<circle cx="'+cx+'" cy="'+cy+'" r="46" fill="#0f2a3a" stroke="#2b5468" stroke-dasharray="5 5"/>';
+    out += '<text x="'+cx+'" y="'+(cy-4)+'" text-anchor="middle" fill="#7fa3b5" font-size="14" font-weight="700">当前病例</text>';
+    out += '<text x="'+cx+'" y="'+(cy+17)+'" text-anchor="middle" fill="#52788c" font-size="11">等待征象点亮</text>';
+    var ghost = ["左房扩大","室间隔增厚"];
+    ghost.forEach(function(t,i){
+      var y = cy + (i===0 ? -70 : 70);
+      out += '<path d="M150 '+y+' C 220 '+y+', 240 '+cy+', '+(cx-46)+' '+cy+'" fill="none" stroke="#2b5468" stroke-dasharray="4 5"/>';
+      out += '<rect x="38" y="'+(y-17)+'" width="112" height="34" rx="17" fill="none" stroke="#2b5468" stroke-dasharray="4 5"/>';
+      out += '<text x="94" y="'+(y+5)+'" text-anchor="middle" fill="#52788c" font-size="13">'+t+'</text>';
+    });
+    var ghostR = ["高血压？","房颤？","房缺？","肥厚型心肌病？"];
+    ghostR.forEach(function(t,i){
+      var y = cy + (i-1.5)*62;
+      out += '<path d="M'+(cx+46)+' '+cy+' C 420 '+cy+', 440 '+y+', 478 '+y+'" fill="none" stroke="#2b5468" stroke-dasharray="4 5"/>';
+      out += '<rect x="478" y="'+(y-17)+'" width="124" height="34" rx="17" fill="none" stroke="#2b5468" stroke-dasharray="4 5"/>';
+      out += '<text x="540" y="'+(y+5)+'" text-anchor="middle" fill="#52788c" font-size="13">'+t+'</text>';
+    });
+    svg.innerHTML = out;
+    return;
+  }
+
+  /* 节点坐标 */
+  function spread(n, topPad, botPad){
+    if(n === 1) return [cy];
+    var ys = [], step = (H - topPad - botPad) / (n - 1);
+    for(var i=0;i<n;i++) ys.push(topPad + i*step);
+    return ys;
+  }
+  var fYs = spread(sel.length, 52, 52);
+  var dYs = spread(top.length, 52, 52);
+  var fPos = {}, dPos = {};
+  sel.forEach(function(f,i){ fPos[f.id] = {x:124, y:fYs[i]}; });
+  top.forEach(function(r,i){ dPos[r.dx.id] = {x:522, y:dYs[i]}; });
+
+  /* 连线：征象 -> 中心 */
+  sel.forEach(function(f){
+    var p = fPos[f.id];
+    out += '<path d="M'+(p.x+66)+' '+p.y+' C 238 '+p.y+', 240 '+cy+', '+(cx-44)+' '+cy+
+           '" fill="none" stroke="#39c6dd" stroke-opacity=".55" stroke-width="2.4"/>';
+  });
+  /* 连线：征象 -> 病因（直达，粗细=权重） */
+  top.forEach(function(r, ri){
+    var dp = dPos[r.dx.id];
+    sel.forEach(function(f){
+      var w = f.fx[r.dx.id];
+      if(!w || w < 0) return;
+      var fp = fPos[f.id];
+      var width = Math.max(1, Math.min(6, w / 9));
+      var color = ri === 0 ? "#ff9d45" : "#39c6dd";
+      var op = ri === 0 ? .85 : .38;
+      out += '<path d="M'+(fp.x+66)+' '+fp.y+' C 300 '+fp.y+', 340 '+dp.y+', '+(dp.x-62)+' '+dp.y+
+             '" fill="none" stroke="'+color+'" stroke-opacity="'+op+'" stroke-width="'+width+'"/>';
+    });
+  });
+  /* 中心节点 */
+  out += '<circle cx="'+cx+'" cy="'+cy+'" r="44" fill="#12384a" stroke="#39c6dd" stroke-width="2"/>';
+  out += '<text x="'+cx+'" y="'+(cy-3)+'" text-anchor="middle" fill="#d7ecf5" font-size="14" font-weight="700">当前病例</text>';
+  out += '<text x="'+cx+'" y="'+(cy+17)+'" text-anchor="middle" fill="#7fa3b5" font-size="11">'+sel.length+' 项征象</text>';
+  /* 征象节点 */
+  sel.forEach(function(f){
+    var p = fPos[f.id];
+    out += '<rect x="'+(p.x-66)+'" y="'+(p.y-17)+'" width="132" height="34" rx="17" fill="#0e5a6b" stroke="#39c6dd"/>';
+    var lbl = f.name.length > 10 ? f.name.slice(0,10) + "…" : f.name;
+    out += '<text x="'+p.x+'" y="'+(p.y+5)+'" text-anchor="middle" fill="#eaf7fb" font-size="12" font-weight="700">'+esc(lbl)+'</text>';
+  });
+  /* 病因节点 */
+  top.forEach(function(r, ri){
+    var p = dPos[r.dx.id];
+    var fill = ri === 0 ? "#5a3410" : "#122e3f";
+    var stroke = ri === 0 ? "#ff9d45" : "#2b6a80";
+    out += '<rect x="'+(p.x-62)+'" y="'+(p.y-19)+'" width="124" height="38" rx="12" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+(ri===0?2:1.2)+'"/>';
+    out += '<text x="'+p.x+'" y="'+(p.y-1)+'" text-anchor="middle" fill="#eaf7fb" font-size="12.5" font-weight="700">'+esc(r.dx.name)+'</text>';
+    out += '<text x="'+p.x+'" y="'+(p.y+14)+'" text-anchor="middle" fill="'+(ri===0?"#ffcf9e":"#7fa3b5")+'" font-size="11" font-family="IBM Plex Mono,monospace">'+r.pct+'%</text>';
+  });
+  svg.innerHTML = out;
+}
+
+/* ================= 渲染：鉴别排序 ================= */
+function renderRank(rows){
+  var box = document.getElementById("rankBox");
+  if(!selectedList().length){
+    box.innerHTML = '<p class="rank-empty">尚未点亮征象。<br>例如点「左房扩大」，这里会立刻弹出要考虑的高血压、房颤、房间隔缺损与二尖瓣疾病，并列出每条还需补充什么；再叠加「室间隔增厚」，高血压权重升至约 75%，同时提醒排除肥厚型心肌病。</p>';
+    return;
+  }
+  if(!rows.length){
+    box.innerHTML = '<p class="rank-empty">当前征象组合未形成明确指向，可继续补充征象或核查信息。</p>';
+    return;
+  }
+  var html = '<div class="rank-list">';
+  rows.slice(0, 8).forEach(function(r, ri){
+    var dx = r.dx, open = (dx.id in openDx) ? !!openDx[dx.id] : ri === 0;
+    html += '<article class="dx' + (ri===0 ? ' top' : '') + (open ? ' open' : '') + '">';
+    html += '<button type="button" class="dx-head" data-dx="' + dx.id + '" aria-expanded="' + open + '">';
+    html += '<span class="dx-row"><span class="dx-rank">#' + (ri+1) + '</span>' +
+            '<span class="dx-name">' + dx.name + '</span>' +
+            '<span class="dx-pct">' + r.pct + '<small>%</small></span></span>';
+    html += '<span class="bar" style="display:block"><i style="width:' + r.pct + '%"></i></span>';
+    html += '<span class="dx-why">';
+    r.why.slice(0, 5).forEach(function(w){
+      html += '<span class="why-chip' + (w.w < 0 ? ' neg' : '') + '">' + esc(w.name) +
+              ' ' + (w.w > 0 ? '+' : '') + w.w + '</span>';
+    });
+    html += '</span>';
+    html += '<span class="dx-toggle" style="display:block">' + (open ? '收起核查清单 ▴' : '展开：还需补充什么 ▾') + '</span>';
+    html += '</button>';
+    html += '<div class="dx-body">';
+    if(dx.look) html += '<p class="look"><b class="taglook">典型长相</b>' + esc(dx.look) + '</p>';
+    html += '<h4>需补充的信息（点击回填结果）</h4><div class="checks">';
+    dx.checks.forEach(function(c, i){
+      var s = checkState[dx.id + ":" + i] || "";
+      var label = s === "yes" ? "已确认 ✓" : s === "no" ? "已排除 ✕" : "待查";
+      html += '<button type="button" class="check" data-check="' + dx.id + ':' + i + '" data-state="' + s + '">' +
+              '<span class="tag">' + c.tag + '</span><span class="ct">' + esc(c.t) + '</span>' +
+              '<span class="state">' + label + '</span></button>';
+    });
+    html += '</div><p class="against"><b>反证提示：</b>' + esc(dx.against) + '</p></div>';
+    html += '</article>';
+  });
+  html += '</div>';
+  box.innerHTML = html;
+}
+
+/* ================= 渲染：下一步 3 件事 ================= */
+function renderNext(rows){
+  var box = document.getElementById("nextBox");
+  if(!rows.length){
+    box.innerHTML = '<p class="next-empty">点亮征象后，这里会汇总当前最优先的问诊、复查切面与测量——不用在每个病因里逐条翻。</p>';
+    return;
+  }
+  var picked = [], seenText = {};
+  /* 信息价值最高的待测测量排第一：测了最能区分当前鉴别 */
+  var rec = recommendMeasures(rows);
+  if(rec.length && rec[0].score >= 8){
+    picked.push({dxId:"__measure", tag:"先测这个",
+      t:"补测「" + rec[0].m.name + "」",
+      whyText:"信息价值最高：结果最能区分「" + rec[0].pair[0] + "」与「" + rec[0].pair[1] + "」"});
+  }
+  rows.forEach(function(r){
+    if(picked.length >= 3) return;
+    r.dx.checks.forEach(function(c, i){
+      if(picked.length >= 3) return;
+      if(checkState[r.dx.id + ":" + i]) return;         // 已回填的不再提示
+      if(seenText[c.t]) return;
+      /* 只取每个病因权重最高的一条待查项，避免被单一病因占满 */
+      if(picked.some(function(p){ return p.dxId === r.dx.id; })) return;
+      seenText[c.t] = 1;
+      picked.push({dxId:r.dx.id, dxName:r.dx.name, pct:r.pct, tag:c.tag, t:c.t});
+    });
+  });
+  if(!picked.length){
+    box.innerHTML = '<p class="next-empty">主要鉴别方向的补查已回填完毕，可生成思路小结，或继续叠加新征象验证。</p>';
+    return;
+  }
+  var html = '<ol class="next-list">';
+  picked.forEach(function(p, i){
+    html += '<li><span class="n">' + (i+1) + '</span><div>' +
+            '<div class="t">【' + p.tag + '】' + esc(p.t) + '</div>' +
+            '<div class="why">' + (p.whyText ? esc(p.whyText)
+              : '为鉴别「' + esc(p.dxName) + '」（当前 ' + p.pct + '%）') + '</div>' +
+            '</div></li>';
+  });
+  html += '</ol>';
+  box.innerHTML = html;
+}
+
+/* ================= 等待队列与信息价值推荐 ================= */
+function pendingMeasures(){
+  return MEASURES.filter(function(m){
+    return selected[m.id] === undefined && !normalSel[m.id];
+  });
+}
+/* 某测量项异常时对某病因的最大权重（取各状态最大值） */
+function measureFxFor(m, dxId){
+  var best = 0;
+  m.states.forEach(function(st){
+    var src = st.fx || m.fx, w = (src[dxId] || 0) * st.m;
+    if(w > best) best = w;
+  });
+  return best;
+}
+/* 信息价值 = 该测量对当前前列病因的权重离散度：越能把它们分开，越值得先测 */
+function recommendMeasures(rows){
+  var top = rows.slice(0, 5);
+  return pendingMeasures().map(function(m){
+    if(top.length < 2) return {m:m, score:0, pair:["",""]};
+    var vals = top.map(function(r){ return measureFxFor(m, r.dx.id); });
+    var mean = vals.reduce(function(a,b){ return a+b; }, 0) / vals.length;
+    var sd = Math.sqrt(vals.reduce(function(a,v){ return a + (v-mean)*(v-mean); }, 0) / vals.length);
+    var pair = [top[0].dx.name, top[1].dx.name], bestDiff = -1;
+    for(var i=0;i<Math.min(3,top.length);i++)
+      for(var j=i+1;j<Math.min(3,top.length);j++){
+        var d = Math.abs(vals[i]-vals[j]);
+        if(d > bestDiff){ bestDiff = d; pair = [top[i].dx.name, top[j].dx.name]; }
+      }
+    return {m:m, score:Math.round(sd + Math.max.apply(null, vals) * 0.15), pair:pair};
+  }).sort(function(a,b){ return b.score - a.score; });
+}
+
+function renderWaiting(rows){
+  var box = document.getElementById("waitBox");
+  var pending = pendingMeasures();
+  var done = TOTAL - pending.length;
+  var rec = recommendMeasures(rows);
+  var recScore = {};
+  rec.forEach(function(r){ recScore[r.m.id] = r.score; });
+  var html = '<div class="progress"><i style="width:' + Math.round(done/TOTAL*100) + '%"></i></div>';
+  html += '<p class="wait-meta">正式测量已完成 <b>' + done + '/' + TOTAL + '</b> 项' +
+    (selectedList().length ? '，已点亮异常 <b>' + selectedList().length + '</b> 项' : '') +
+    '。' + (pending.length
+      ? '下面 ' + pending.length + ' 项还在等你测——按信息价值排序，越靠前越能区分当前鉴别，点一下跳到该项。'
+      : '全部测量已回填。') + '</p>';
+  if(pending.length){
+    var ordered = pending.slice().sort(function(a,b){
+      return (recScore[b.id]||0) - (recScore[a.id]||0);
+    });
+    html += '<h3>等待测量的项目</h3><div class="wait-chips">';
+    ordered.forEach(function(m){
+      html += '<button type="button" class="wait-chip" data-jump="' + m.id + '">' + m.name +
+        (rows.length && recScore[m.id] >= 8
+          ? '<span class="val">价值 ' + recScore[m.id] + '</span>' : '') + '</button>';
+    });
+    html += '</div>';
+  } else {
+    html += '<p class="wait-done">✓ 全部正式测量已完善</p>';
+  }
+  if(rows.length){
+    html += '<h3>等待确认 / 排除的分支</h3><div class="branch-pending">';
+    rows.slice(0,5).forEach(function(r){
+      var pend = r.dx.checks.filter(function(c,i){
+        return !checkState[r.dx.id + ":" + i];
+      }).length;
+      html += '<div><span><b>' + esc(r.dx.name) + '</b>（' + r.pct + '%）</span>' +
+        '<span class="cnt">' + (pend ? pend + ' 项待核查' : '已核查完 ✓') + '</span></div>';
+    });
+    html += '</div>';
+  }
+  box.innerHTML = html;
+}
+
+function renderRedFlag(){
+  var msgs = [];
+  EXTRA.forEach(function(f){
+    if(extraSel[f.id] && f.red) msgs.push(f.red);
+  });
+  if(selected.pap === 2 && selected.tr === 2)
+    msgs.push("肺动脉压力重度升高合并三尖瓣重度反流：注意右心衰竭与肺栓塞等急症，结合呼吸困难、胸痛与下肢肿胀评估。");
+  if(selected.ar === 2 && (selected.aao === 1 || selected.sinus === 1))
+    msgs.push("主动脉瓣重度反流合并主动脉明显增宽：注意急性反流与夹层，结合胸痛和血流动力学，必要时急诊影像。");
+  if(selected.wm === 2)
+    msgs.push("室壁瘤形成：注意附壁血栓与心律失常风险，仔细扫查瘤体内血栓。");
+  var el = document.getElementById("redFlag");
+  if(msgs.length){
+    el.innerHTML = "<b>不能漏诊提示：</b>" + msgs.map(esc).join("<br>");
+    el.classList.add("show");
+  } else {
+    el.classList.remove("show");
+    el.innerHTML = "";
+  }
+}
+
+/* ================= 内嵌下一层：点发现 → 就地展开（不跳页） ================= */
+function openSheet(finding){          // 保留旧名：设置当前展开的发现
+  sheetFinding = finding;
+  renderLayer(computeDx());
+  /* 不自动滚动：顶部状态条即时反馈首选分支，下一层在脑图下方就地展开，
+     用户点状态条「脑图」再过去，避免手机上长距离跳转丢失位置 */
+}
+function closeSheet(){
+  sheetFinding = null;
+  var card = document.getElementById("layerCard");
+  card.classList.remove("show");
+  card.innerHTML = "";
+}
+function renderLayer(rows){
+  var card = document.getElementById("layerCard");
+  if(!sheetFinding){ card.classList.remove("show"); card.innerHTML = ""; return; }
+  var pctById = {};
+  rows.forEach(function(r){ pctById[r.dx.id] = r.pct; });
+  var branches = Object.keys(sheetFinding.fx)
+    .filter(function(id){ return sheetFinding.fx[id] > 0 && DX_BY_ID[id]; })
+    .sort(function(a,b){ return sheetFinding.fx[b] - sheetFinding.fx[a]; })
+    .slice(0, 5);
+  var html = '<div class="card-h"><h2>点亮「' + esc(sheetFinding.name) + '」→ 下一层</h2>' +
+    '<button type="button" class="sheet-close" data-close="1">收起</button></div>';
+  html += '<div class="layer-body"><p class="intro">这个发现拉出下面几条鉴别分支。先对照「典型长相」扫一眼像不像，再补最关键的信息：点一次记「已确认」，再点记「已排除」，排序与队列实时更新，页面不跳转。</p>';
+  branches.forEach(function(id, bi){
+    var dx = DX_BY_ID[id];
+    html += '<div class="branch"><div class="b-row"><span class="b-name">' + esc(dx.name) + '</span>' +
+      '<span class="b-pct">' + (pctById[id] || 0) + '%</span></div>' +
+      '<p class="b-why">该发现为这条分支 +' + sheetFinding.fx[id] + ' 权重（经验提示，未经临床校准）</p>';
+    if(dx.look) html += '<p class="look"><b class="taglook">典型长相</b>' + esc(dx.look) + '</p>';
+    html += '<div class="checks">';
+    dx.checks.slice(0, bi === 0 ? 3 : 2).forEach(function(c){
+      var i = dx.checks.indexOf(c);
+      var st = checkState[id + ":" + i] || "";
+      var label = st === "yes" ? "已确认 ✓" : st === "no" ? "已排除 ✕" : "待查";
+      html += '<button type="button" class="check" data-check="' + id + ':' + i + '" data-state="' + st + '">' +
+        '<span class="tag">' + c.tag + '</span><span class="ct">' + esc(c.t) + '</span>' +
+        '<span class="state">' + label + '</span></button>';
+    });
+    html += '</div></div>';
+  });
+  var rec = recommendMeasures(rows).filter(function(r){ return r.score >= 8; }).slice(0,3);
+  if(rec.length){
+    html += '<h3 style="font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.14em;margin:16px 0 9px">接下来等你测（信息价值最高）</h3><div class="wait-chips">';
+    rec.forEach(function(r){
+      html += '<button type="button" class="wait-chip" data-jump="' + r.m.id + '">' + r.m.name +
+        '<span class="val">价值 ' + r.score + '</span></button>';
+    });
+    html += '</div><p style="font-size:12.5px;color:var(--muted);line-height:1.65;margin:8px 0 0">补测「' +
+      rec[0].m.name + '」最能区分「' + esc(rec[0].pair[0]) + '」与「' + esc(rec[0].pair[1]) + '」。点上方按钮跳到该测量项。</p>';
+  }
+  html += '</div>';
+  card.innerHTML = html;
+  card.classList.add("show");
+}
+
+function jumpToMeasure(id){
+  var el = document.getElementById("m-" + id);
+  if(!el) return;
+  el.scrollIntoView({behavior:"smooth", block:"center"});
+  el.classList.remove("flash");
+  void el.offsetWidth;
+  el.classList.add("flash");
+}
+
+function renderAll(){
+  var rows = computeDx();
+  renderFindings(document.getElementById("search").value.trim());
+  renderMap(rows);
+  renderRank(rows);
+  renderNext(rows);
+  renderWaiting(rows);
+  renderRedFlag();
+  renderLayer(rows);
+  renderStatus(rows);
+}
+function renderStatus(rows){
+  var el = document.getElementById("statusBar");
+  var done = TOTAL - pendingMeasures().length;
+  var rec = recommendMeasures(rows);
+  var main, sub;
+  if(rows.length){
+    main = '首选：' + esc(rows[0].dx.name) + ' <span class="pct">' + rows[0].pct + '%</span>';
+    sub = rows[1] ? '其次 ' + esc(rows[1].dx.name) + ' ' + rows[1].pct + '%' : '';
+  } else {
+    main = '尚未点亮征象';
+    sub = '从左侧点一项异常开始，如左房扩大 / EPSS 增大';
+  }
+  var next = (rec.length && rec[0].score >= 8)
+    ? '下一步先测：<b>' + esc(rec[0].m.name) + '</b>' : '';
+  el.innerHTML = '<span class="sb-main">' + main + '</span>' +
+    (sub ? '<span class="sb-sub">' + sub + '</span>' : '') +
+    '<span class="sb-sub">已完成 ' + done + '/' + TOTAL + ' 项测量</span>' +
+    (next ? '<span class="sb-sub">' + next + '</span>' : '') +
+    '<span class="sb-spacer"></span>' +
+    '<button type="button" data-goto="map">脑图</button>' +
+    '<button type="button" data-goto="rank">鉴别排序</button>';
+}
+
+/* ================= 交互 ================= */
+document.getElementById("findingGroups").addEventListener("click", function(e){
+  var nm = e.target.closest("[data-normal]");
+  if(nm){
+    var nid = nm.getAttribute("data-normal");
+    if(normalSel[nid]) delete normalSel[nid];
+    else { normalSel[nid] = true; delete selected[nid]; }
+    renderAll();
+    return;
+  }
+  var st = e.target.closest("[data-m]");
+  if(st){
+    var mid = st.getAttribute("data-m"), si = parseInt(st.getAttribute("data-s"), 10);
+    if(selected[mid] === si){ delete selected[mid]; renderAll(); return; }
+    selected[mid] = si;
+    delete normalSel[mid];
+    renderAll();
+    var m = M_BY_ID[mid], state = m.states[si], src = state.fx || m.fx, fx = {};
+    Object.keys(src).forEach(function(k){ fx[k] = Math.round(src[k] * state.m); });
+    openSheet({name:state.n, fx:fx});
+    return;
+  }
+  var ex = e.target.closest("[data-e]");
+  if(ex){
+    var eid = ex.getAttribute("data-e");
+    if(extraSel[eid]){ delete extraSel[eid]; renderAll(); return; }
+    extraSel[eid] = true;
+    renderAll();
+    openSheet({name:E_BY_ID[eid].name, fx:E_BY_ID[eid].fx});
+  }
+});
+document.getElementById("waitBox").addEventListener("click", function(e){
+  var j = e.target.closest("[data-jump]");
+  if(j) jumpToMeasure(j.getAttribute("data-jump"));
+});
+document.getElementById("layerCard").addEventListener("click", function(e){
+  if(e.target.closest("[data-close]")){ closeSheet(); return; }
+  var j = e.target.closest("[data-jump]");
+  if(j){ jumpToMeasure(j.getAttribute("data-jump")); return; }
+  var chk = e.target.closest("[data-check]");
+  if(chk){
+    var key = chk.getAttribute("data-check"), cur = checkState[key];
+    if(!cur) checkState[key] = "yes";
+    else if(cur === "yes") checkState[key] = "no";
+    else delete checkState[key];
+    renderAll();
+  }
+});
+document.getElementById("statusBar").addEventListener("click", function(e){
+  var b = e.target.closest("[data-goto]");
+  if(!b) return;
+  var target = b.getAttribute("data-goto") === "map"
+    ? document.querySelector(".screen-card")
+    : document.querySelector(".col-rank");
+  if(target) target.scrollIntoView({behavior:"smooth", block:"start"});
+});
+document.addEventListener("keydown", function(e){
+  if(e.key === "Escape") closeSheet();
+});
+document.getElementById("search").addEventListener("input", function(){
+  renderFindings(this.value.trim());
+});
+document.getElementById("rankBox").addEventListener("click", function(e){
+  var chk = e.target.closest("[data-check]");
+  if(chk){
+    var key = chk.getAttribute("data-check");
+    var cur = checkState[key];
+    if(!cur) checkState[key] = "yes";
+    else if(cur === "yes") checkState[key] = "no";
+    else delete checkState[key];
+    renderAll();
+    return;
+  }
+  var head = e.target.closest("[data-dx]");
+  if(head){
+    var id = head.getAttribute("data-dx");
+    /* 首选默认展开，点击时以当前视觉状态取反 */
+    var article = head.closest(".dx");
+    if(article.classList.contains("open")) openDx[id] = false; else openDx[id] = true;
+    renderAll();
+  }
+});
+document.getElementById("btnExample").addEventListener("click", function(){
+  selected = {la:0, ivs:0};
+  normalSel = {};
+  extraSel = {};
+  checkState = {};
+  openDx = {};
+  closeSheet();
+  renderAll();
+  openSheet({name:"左房扩大", fx:M_BY_ID.la.fx});
+});
+document.getElementById("btnExampleDcm").addEventListener("click", function(){
+  selected = {lv:0, wm:1, epss:0, efm:1, edv:0, fs:0, mr:0};
+  normalSel = {}; extraSel = {}; checkState = {}; openDx = {};
+  renderAll();
+  var fx = {};
+  Object.keys(M_BY_ID.epss.fx).forEach(function(k){ fx[k] = M_BY_ID.epss.fx[k]; });
+  openSheet({name:"EPSS 增大", fx:fx});
+});
+document.getElementById("btnClear").addEventListener("click", function(){
+  selected = {}; normalSel = {}; extraSel = {}; checkState = {}; openDx = {};
+  closeSheet();
+  document.getElementById("summaryCard").classList.remove("show");
+  renderAll();
+});
+
+/* ================= 思路小结 ================= */
+document.getElementById("btnSummary").addEventListener("click", function(){
+  var rows = computeDx(), sel = selectedList();
+  var card = document.getElementById("summaryCard");
+  var ta = document.getElementById("summaryText");
+  if(!sel.length){
+    ta.value = "尚未点选测量项：请先在左侧点选测量项中的异常状态，再生成思路小结。";
+  } else {
+    var lines = [];
+    lines.push("【心脏彩超诊断思路小结】");
+    lines.push("异常发现：" + sel.map(function(f){ return f.name; }).join("、") + "。");
+    var normals = MEASURES.filter(function(m){ return normalSel[m.id]; });
+    if(normals.length)
+      lines.push("已测正常：" + normals.map(function(m){ return m.name; }).join("、") + "。");
+    var pending = pendingMeasures();
+    lines.push(pending.length
+      ? "尚待完善测量（" + pending.length + "/" + TOTAL + "）：" + pending.map(function(m){ return m.name; }).join("、") + "。"
+      : "全部正式测量已完善。");
+    if(rows.length){
+      if(rows[0].dx.look) lines.push("首选分支典型长相：" + rows[0].dx.look);
+      lines.push("鉴别排序（相对提示强度）：" +
+        rows.slice(0,5).map(function(r){ return r.dx.name + " " + r.pct + "%"; }).join("；") + "。");
+      var todo = [];
+      rows.slice(0,3).forEach(function(r){
+        r.dx.checks.forEach(function(c,i){
+          if(!checkState[r.dx.id + ":" + i]) todo.push("【" + c.tag + "】" + c.t + "（鉴别" + r.dx.name + "）");
+        });
+      });
+      var done = [];
+      rows.forEach(function(r){
+        r.dx.checks.forEach(function(c,i){
+          var s = checkState[r.dx.id + ":" + i];
+          if(s === "yes") done.push("✓ " + c.t);
+          if(s === "no") done.push("✕ " + c.t + "（阴性）");
+        });
+      });
+      if(done.length) lines.push("已核查：" + done.join("；") + "。");
+      if(todo.length) lines.push("待补充：" + todo.slice(0,5).join("；") + "。");
+      lines.push("建议：结合上述待补充信息综合判断，必要时复查相关切面并随访。");
+    }
+    lines.push("（提示强度为经验权重，未经临床校准，非确诊概率。）");
+    ta.value = lines.join("\n");
+  }
+  card.classList.add("show");
+  card.scrollIntoView({behavior:"smooth", block:"nearest"});
+});
+document.getElementById("btnCopy").addEventListener("click", function(){
+  var ta = document.getElementById("summaryText");
+  var ok = document.getElementById("copyOk");
+  function done(){ ok.style.display = "inline"; setTimeout(function(){ ok.style.display = "none"; }, 2200); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ta.value).then(done, function(){ ta.select(); document.execCommand("copy"); done(); });
+  } else {
+    ta.select(); document.execCommand("copy"); done();
+  }
+});
+
+renderAll();
+</script>
+</body>
+</html>
